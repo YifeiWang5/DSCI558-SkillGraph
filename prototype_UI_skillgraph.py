@@ -1,5 +1,20 @@
 import streamlit as st
 import streamlit.components.v1 as components
+from neo4j import GraphDatabase
+
+@st.cache_resource
+def get_driver():
+    return GraphDatabase.driver(
+        "neo4j://127.0.0.1:7687",
+        auth=("neo4j", "12345678")
+    )
+
+driver = get_driver()
+
+if st.button("Test connection"):
+    with driver.session() as session:
+        result = session.run("RETURN 'connected' AS status")
+        st.write([r.data() for r in result])
 
 # -----------------------------
 # Mock role / skill graph data
